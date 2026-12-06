@@ -208,8 +208,10 @@ footer { margin-top: 56px; color: var(--muted); font-size: .875rem; border-top: 
     document.querySelectorAll(".idioma button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === l)));
     try { localStorage.setItem("idioma", l); } catch (e) {}
   }
-  let inicial = "pt";
-  try { inicial = localStorage.getItem("idioma") || (navigator.language || "pt").toLowerCase().startsWith("pt") ? (localStorage.getItem("idioma") || "pt") : "en"; } catch (e) {}
+  let salvo = null;
+  try { salvo = localStorage.getItem("idioma"); } catch (e) {}
+  const navegador = (navigator.language || "pt").toLowerCase().startsWith("pt") ? "pt" : "en";
+  const inicial = salvo === "pt" || salvo === "en" ? salvo : navegador;
   definir(inicial);
   document.querySelectorAll(".idioma button").forEach((b) => b.addEventListener("click", () => definir(b.dataset.set)));
 })();
