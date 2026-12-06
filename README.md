@@ -2,7 +2,7 @@
 
 **Beyond Minimum Guarantees: A Cannibalization-Aware Framework for Airport Commercial Concession Planning**
 
-Dissertação do MBA em Gestão da Aviação (MBAAM) · ITAérea Aeronautical Business School
+Dissertação de mestrado · Master of Business Administration in Aviation Management (MBAAM) · ITAérea Aeronautical Business School
 *Master's Final Project · Master of Business Administration in Aviation Management*
 
 [![Reprodução](https://github.com/YUCAVALCANTE/mestrado-concessoes-aeroportuarias/actions/workflows/reproducao.yml/badge.svg)](https://github.com/YUCAVALCANTE/mestrado-concessoes-aeroportuarias/actions/workflows/reproducao.yml)
