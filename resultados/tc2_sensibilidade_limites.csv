@@ -1,0 +1,6 @@
+perda_max_pct,margem_nova_min_pct,viaveis,selecionado
+10,5,1,FC+LA
+12,5,2,FA+LA
+15,5,6,FA+LA+DA+IC
+12,10,2,FA+LA
+15,0,6,FA+LA+DA+IC

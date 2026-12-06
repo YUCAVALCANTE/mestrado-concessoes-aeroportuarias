@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Se usar este trabalho, cite a dissertação. / If you use this work, please cite the dissertation."
+title: "Beyond Minimum Guarantees: A Cannibalization-Aware Framework for Airport Commercial Concession Planning"
+type: thesis
+authors:
+  - family-names: Cavalcante
+    given-names: Yury Weligton Leitão
+url: "https://yucavalcante.com/mestrado-concessoes-aeroportuarias/"
+repository-code: "https://github.com/YUCAVALCANTE/mestrado-concessoes-aeroportuarias"
+keywords: [airport concessions, cannibalization, non-aeronautical revenue, discrete choice, commercial tender]

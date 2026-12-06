@@ -1,0 +1,11 @@
+cenario,portfolio,aluguel_incremental_mi,canibalizacao_pct,menor_margem_nova_pct,menor_margem_atual_pct
+Base,Selecionado,2.86,51.2,16.1,11.8
+Base,Só aluguel,3.43,53.4,-1.2,9.5
+Baixo,Selecionado,2.12,50.9,15.4,5.1
+Baixo,Só aluguel,2.57,53.3,-10.3,1.9
+Alto,Selecionado,3.33,51.4,16.3,14.5
+Alto,Só aluguel,3.97,53.5,2.5,12.6
+Poucos visitantes,Selecionado,2.47,50.3,15.8,11.8
+Poucos visitantes,Só aluguel,3.04,53.0,-1.2,9.5
+Mais substituição,Selecionado,3.14,49.6,16.2,11.9
+Mais substituição,Só aluguel,3.65,53.1,-1.4,9.3

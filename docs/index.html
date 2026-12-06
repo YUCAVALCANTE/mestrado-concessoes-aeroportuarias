@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR" data-l="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MBA em Gestão da Aviação · Concessões aeroportuárias · Yury Cavalcante</title>
+<meta name="description" content="Dissertação do MBA em Gestão da Aviação (ITAérea): o modelo CAACP avalia licitações comerciais de aeroportos como um portfólio, medindo canibalização entre lojas. Resultados reproduzidos em Python. / Master's dissertation in Aviation Management: a cannibalization-aware framework for airport concession tenders.">
+<style>
+:root {
+  --bg: #f2f2f7; --panel: #fff; --text: #1c1c1e; --muted: #6e6e73; --line: rgba(60,60,67,.14);
+  --fill: rgba(120,120,128,.12); --accent: #0a66c2; --ok: #248a3d; --bad: #c0362c;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #000; --panel: #1c1c1e; --text: #f5f5f7; --muted: #98989d; --line: rgba(84,84,88,.55); --fill: rgba(120,120,128,.24); --accent: #4ea1ff; --ok: #30d158; --bad: #ff6961; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+html[data-l="pt"] [lang="en"], html[data-l="en"] [lang="pt"] { display: none !important; }
+a { color: var(--accent); }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px 64px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 0; font-size: .875rem; }
+.top a { text-decoration: none; }
+.idioma { display: inline-flex; background: var(--fill); border-radius: 999px; padding: 3px; }
+.idioma button { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600; font-size: .8125rem; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+.idioma button[aria-pressed="true"] { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+header { padding: 16px 0 8px; }
+.selo { display: inline-flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.pill { font-size: .75rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--fill); }
+.pill.verde { background: rgba(52,199,89,.16); color: var(--ok); }
+h1 { font-size: clamp(1.9rem, 4.6vw, 2.75rem); line-height: 1.12; letter-spacing: -.025em; margin: 0 0 10px; }
+.orig { color: var(--muted); font-style: italic; margin: 0 0 18px; }
+.lede { font-size: 1.125rem; color: var(--muted); text-wrap: pretty; margin: 0; }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 8px; }
+.btn { display: inline-flex; align-items: center; padding: 10px 16px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none; font-weight: 600; font-size: .9375rem; }
+.btn.primario { background: var(--text); color: var(--bg); border-color: var(--text); }
+section { margin-top: 44px; }
+h2 { font-size: 1.5rem; letter-spacing: -.015em; margin: 0 0 8px; }
+.sub { color: var(--muted); margin: 0 0 18px; text-wrap: pretty; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+.tile b { display: block; font-size: 1.75rem; letter-spacing: -.02em; line-height: 1.1; }
+.tile span { color: var(--muted); font-size: .875rem; }
+blockquote { margin: 0; padding: 18px 20px; background: var(--panel); border-left: 4px solid var(--accent); border-radius: 12px; font-size: 1.0625rem; }
+.etapas { counter-reset: e; list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.etapas li { counter-increment: e; position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 14px 56px; }
+.etapas li::before { content: counter(e); position: absolute; left: 16px; top: 14px; width: 26px; height: 26px; border-radius: 999px; background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: .8125rem; font-weight: 700; }
+.etapas b { display: block; }
+.etapas span { color: var(--muted); font-size: .9375rem; }
+figure { margin: 18px 0 0; background: #fff; border-radius: 14px; padding: 12px; border: 1px solid var(--line); }
+figure img { width: 100%; height: auto; display: block; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tabela { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; background: var(--panel); border-radius: 14px; overflow: hidden; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+th { font-size: .8125rem; color: var(--muted); font-weight: 600; }
+td.n, th.n { text-align: right; }
+td.sel, th.sel { background: rgba(52,199,89,.10); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.formula { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--fill); padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-size: .9rem; }
+.destaque { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; margin-top: 14px; }
+.aviso { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid #8e8e93; border-radius: 12px; padding: 14px 18px; color: var(--muted); font-size: .9375rem; margin-top: 18px; }
+ul.lim { margin: 0; padding-left: 20px; color: var(--muted); }
+ul.lim li { margin: 4px 0; }
+footer { margin-top: 56px; color: var(--muted); font-size: .875rem; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 720px) { .tiles { grid-template-columns: repeat(2, minmax(0,1fr)); } .duas { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <a href="https://yucavalcante.com/#academico"><span lang="pt">← Yury Cavalcante · Trabalhos acadêmicos</span><span lang="en">← Yury Cavalcante · Academic work</span></a>
+    <div class="idioma" role="group" aria-label="Idioma / Language"><button type="button" data-set="pt" aria-pressed="true">PT</button><button type="button" data-set="en" aria-pressed="false">EN</button></div>
+  </nav>
+
+  <header>
+    <div class="selo">
+      <span class="pill"><span lang="pt">MBA em Gestão da Aviação (MBAAM)</span><span lang="en">MBA in Aviation Management (MBAAM)</span></span>
+      <span class="pill">ITAérea Aeronautical Business School</span>
+      <span class="pill verde"><span lang="pt">Trabalho final de mestrado</span><span lang="en">Master's final project</span></span>
+    </div>
+    <h1><span lang="pt">Além da garantia mínima: canibalização no planejamento de concessões em aeroportos</span><span lang="en">Beyond minimum guarantees: a cannibalization-aware framework for airport concession planning</span></h1>
+    <p class="orig" lang="pt">Beyond Minimum Guarantees: A Cannibalization-Aware Framework for Airport Commercial Concession Planning</p>
+    <p class="orig" lang="en">An applied study of food and beverage and retail in a Brazilian airport setting</p>
+    <p class="lede" lang="pt">Na licitação de uma loja de aeroporto, costuma vencer quem oferece a maior garantia mínima. Mas uma loja nova pode vender sobretudo para quem já compraria na loja ao lado. A dissertação propõe o <b>CAACP</b>, um modelo que avalia a licitação como um portfólio e mede de onde vêm as vendas novas, para aprovar só o que cria valor de verdade.</p>
+    <p class="lede" lang="en">Airport concession tenders usually go to the highest minimum guarantee. But a new unit may mostly sell to people who would have bought next door. This dissertation proposes <b>CAACP</b>, a model that evaluates the tender as a portfolio and measures where new sales come from, so that only genuinely value-creating awards are approved.</p>
+    <div class="acoes">
+      <a class="btn primario" href="dissertacao.pdf"><span lang="pt">Ler a dissertação (PDF, em inglês)</span><span lang="en">Read the dissertation (PDF)</span></a>
+      <a class="btn" href="https://github.com/YUCAVALCANTE/mestrado-concessoes-aeroportuarias"><span lang="pt">Código e dados no GitHub</span><span lang="en">Code and data on GitHub</span></a>
+    </div>
+  </header>
+
+  <section>
+    <div class="tiles">
+      <div class="tile"><b>4</b><span lang="pt">zonas comerciais, da praça pública ao embarque internacional</span><span lang="en">commercial zones, from public food court to international airside</span></div>
+      <div class="tile"><b>256</b><span lang="pt">combinações de propostas avaliadas</span><span lang="en">bid combinations evaluated</span></div>
+      <div class="tile"><b><span lang="pt">2 de 192</span><span lang="en">2 of 192</span></b><span lang="pt">portfólios passam em todos os limites</span><span lang="en">portfolios meet every limit</span></div>
+      <div class="tile"><b>51%</b><span lang="pt">das vendas novas saem das lojas atuais</span><span lang="en">of new-unit sales are displaced from incumbents</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span lang="pt">A pergunta</span><span lang="en">Research question</span></h2>
+    <blockquote><span lang="pt">Como incorporar um modelo segmentado e espacial do consumo no aeroporto à licitação comercial, para limitar a canibalização prejudicial e manter receita incremental sustentável e bom serviço ao passageiro?</span><span lang="en">How can a segmented, spatially constrained model of airport consumption be incorporated into a commercial concession tender to limit harmful sales cannibalization while maintaining sustainable incremental airport revenue and adequate passenger services?</span></blockquote>
+    <div class="aviso"><span lang="pt"><b>Dados sintéticos.</b> O caso se inspira num aeroporto brasileiro real, que não é identificado ("Aeroporto A"). Tráfego, lojas, propostas e resultados comerciais são todos sintéticos; nenhum dado confidencial do aeroporto ou dos concessionários foi usado.</span><span lang="en"><b>Synthetic data.</b> The case is inspired by a real Brazilian airport that is not identified ("Airport A"). Traffic, stores, bids and commercial results are all synthetic; no confidential airport or concessionaire data were used.</span></div>
+  </section>
+
+  <section>
+    <h2><span lang="pt">O modelo CAACP</span><span lang="en">The CAACP framework</span></h2>
+    <ol class="etapas">
+      <li><b lang="pt">Quem pode comprar onde</b><b lang="en">Who can buy where</b><span lang="pt">Sete segmentos (embarque doméstico e internacional, solo e em grupo, desembarque, visitantes e funcionários), cada um com acesso só às zonas que pode frequentar. Visitantes que levam ou buscam alguém usam a praça pública, mas não passam da segurança.</span><span lang="en">Seven segments (domestic and international departures, solo and group, arrivals, visitors and staff), each with access only to the zones it can reach. Visitors who see off or meet travelers use the public food court but cannot pass security.</span></li>
+      <li><b lang="pt">Escolha com opção de não comprar</b><b lang="en">Choice with an outside option</b><span lang="pt">Cada ocasião (refeição, lanche, conveniência, presente) é distribuída entre as lojas acessíveis por atratividade, área e preço, com a alternativa de não comprar nada no aeroporto.</span><span lang="en">Each occasion (meal, snack, convenience, gift) is allocated across accessible stores by appeal, area and price, with the alternative of buying nothing at the airport.</span></li>
+      <li><b lang="pt">Economia de cada loja</b><b lang="en">Outlet economics</b><span lang="pt">Aluguel mensal pelo maior valor entre a garantia mínima e o percentual das vendas, e contribuição depois do aluguel e dos custos fixos.</span><span lang="en">Monthly rent as the greater of the minimum guarantee and the turnover rate, and contribution after rent and fixed costs.</span></li>
+      <li><b lang="pt">Canibalização e incrementalidade</b><b lang="en">Cannibalization and incrementality</b><span lang="pt">Quanto das vendas novas sai das lojas atuais, a maior perda individual e o aluguel incremental, sempre contra a mesma demanda.</span><span lang="en">How much of new-unit sales is displaced from incumbents, the largest individual loss and incremental rent, always against the same demand.</span></li>
+      <li><b lang="pt">Primeiro viabilidade, depois aluguel</b><b lang="en">Feasibility first, then rent</b><span lang="pt">Só competem os portfólios que passam nos limites; entre eles, vence o maior ganho de aluguel ponderado entre os cenários central (70%) e baixo (30%).</span><span lang="en">Only portfolios that pass the limits compete; among them, the highest rent uplift weighted between central (70%) and low (30%) scenarios wins.</span></li>
+    </ol>
+    <p class="sub" style="margin-top:14px"><span lang="pt">Probabilidade de a ocasião ir para a loja <i>j</i>:</span><span lang="en">Probability that an occasion goes to store <i>j</i>:</span></p>
+    <div class="formula">P(s,k,j | J) = w(s,k,j) / [ o(k) + Σ w(s,k,l) ]   ·   w = acesso × encaixe × apelo × (área/75)^0,3 × e^(−b(preço/ref − 1))</div>
+  </section>
+
+  <section>
+    <h2><span lang="pt">O caso: Aeroporto A</span><span lang="en">The case: Airport A</span></h2>
+    <p class="sub"><span lang="pt">23 lojas em quatro zonas. Um contrato da praça de alimentação vence e há três lotes novos (varejo público, embarque doméstico e internacional). Com três propostas e a opção de não premiar cada lote, são 256 combinações. O tráfego cobre 2019, 2022, 2023 e janeiro a outubro de 2024; 2020 e 2021 ficam de fora por causa da pandemia.</span><span lang="en">23 stores across four zones. One food-court lease expires and three expansion lots open (public retail, domestic and international airside). With three bids and a defer option per lot, there are 256 combinations. Traffic covers 2019, 2022, 2023 and January–October 2024; 2020–2021 are excluded because of the pandemic.</span></p>
+    <figure><img lang="pt" src="img/f1_passageiros.png" alt="Movimento mensal sintético de passageiros em 2019, 2022, 2023 e 2024" loading="lazy"><img lang="en" src="img/f1_passageiros_en.png" alt="Synthetic monthly passenger movements in 2019, 2022, 2023 and 2024" loading="lazy"></figure>
+  </section>
+
+  <section>
+    <h2><span lang="pt">De onde vêm as vendas</span><span lang="en">Where sales come from</span></h2>
+    <p class="sub"><span lang="pt">Avaliando cada proposta sozinha: restaurantes novos na praça tiram vendas sobretudo da própria praça, mas também das áreas de embarque, porque o passageiro pode comer antes da segurança. Um café no embarque internacional não alcança visitantes, mas tira refeições que seriam feitas na praça.</span><span lang="en">Evaluating each bid on its own: new food-court restaurants mainly take sales from the food court, but also from airside areas, because passengers can eat before security. An international airside café cannot reach visitors, but it takes meals that would have been bought in the food court.</span></p>
+    <figure><img lang="pt" src="img/f2_desvio.png" alt="Matriz de desvio de vendas de cada proposta por zona" loading="lazy"><img lang="en" src="img/f2_desvio_en.png" alt="Sales diversion of each bid by zone" loading="lazy"></figure>
+  </section>
+
+  <section>
+    <h2><span lang="pt">Maior aluguel × portfólio sustentável</span><span lang="en">Highest rent vs a sustainable portfolio</span></h2>
+    <div class="tabela">
+      <table>
+        <thead><tr><th></th><th class="n"><span lang="pt">Maior aluguel ofertado</span><span lang="en">Highest posted rent</span></th><th class="n sel"><span lang="pt">Selecionado (CAACP)</span><span lang="en">Selected (CAACP)</span></th><th class="n"><span lang="pt">Alternativa viável</span><span lang="en">Alternative feasible</span></th></tr></thead>
+        <tbody>
+          <tr><td><span lang="pt">Prêmios</span><span lang="en">Awards</span></td><td class="n">FA, LA, DA, IA</td><td class="n sel">FA, LA</td><td class="n">FC, LA</td></tr>
+          <tr><td><span lang="pt">Vendas (R$ mi)</span><span lang="en">Sales (BRL m)</span></td><td class="n">216,00</td><td class="n sel">213,70</td><td class="n">210,59</td></tr>
+          <tr><td><span lang="pt">Aluguel incremental (R$ mi)</span><span lang="en">Incremental rent (BRL m)</span></td><td class="n">3,43</td><td class="n sel">2,86</td><td class="n">2,03</td></tr>
+          <tr><td><span lang="pt">Canibalização</span><span lang="en">Cannibalization</span></td><td class="n">53,4%</td><td class="n sel">51,2%</td><td class="n">51,2%</td></tr>
+          <tr><td><span lang="pt">Maior perda de uma loja atual</span><span lang="en">Max incumbent loss</span></td><td class="n">13,5%</td><td class="n sel">10,3%</td><td class="n">9,7%</td></tr>
+          <tr><td><span lang="pt">Menor margem de loja nova (cenário baixo)</span><span lang="en">Lowest new-unit margin (low case)</span></td><td class="n">−10,3%</td><td class="n sel">15,4%</td><td class="n">15,4%</td></tr>
+          <tr><td><span lang="pt">Passa em todos os limites</span><span lang="en">Meets every limit</span></td><td class="n"><span lang="pt">não</span><span lang="en">no</span></td><td class="n sel"><span lang="pt">sim</span><span lang="en">yes</span></td><td class="n"><span lang="pt">sim</span><span lang="en">yes</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure><img lang="pt" src="img/f3_portfolios.png" alt="Canibalização e ganho de aluguel dos 192 portfólios; só dois são viáveis" loading="lazy"><img lang="en" src="img/f3_portfolios_en.png" alt="Cannibalization and rent uplift for 192 portfolios; only two are feasible" loading="lazy"></figure>
+    <div class="destaque"><span lang="pt">Premiar todos os lotes pelo maior aluguel renderia <b>R$ 0,57 mi a mais</b>, mas uma loja atual perderia 13,5% das vendas e a loja nova mais fraca operaria no prejuízo no cenário baixo. Pelo CAACP, a decisão é premiar a hamburgueria na praça e os presentes premium no varejo público, e <b>adiar</b> os dois lotes do embarque.</span><span lang="en">Awarding every lot by highest rent would earn <b>BRL 0.57m more</b>, but one incumbent would lose 13.5% of sales and the weakest new unit would run at a loss in the low case. Under CAACP, the decision is to award the burger chain in the food court and premium gifts in public retail, and to <b>defer</b> both airside lots.</span></div>
+  </section>
+
+  <section>
+    <h2><span lang="pt">Venda nova não é venda incremental</span><span lang="en">New sales are not incremental sales</span></h2>
+    <div class="duas">
+      <figure><img lang="pt" src="img/f4_ponte.png" alt="Das vendas das lojas novas, 14,88 milhões saem das lojas atuais, sobrando 14,19 milhões incrementais" loading="lazy"><img lang="en" src="img/f4_ponte_en.png" alt="Of new-unit sales, 14.88 million are displaced, leaving 14.19 million incremental" loading="lazy"></figure>
+      <figure><img lang="pt" src="img/f5_estresse.png" alt="Menor margem de loja nova em cinco cenários de estresse" loading="lazy"><img lang="en" src="img/f5_estresse_en.png" alt="Lowest new-unit margin across five stress scenarios" loading="lazy"></figure>
+    </div>
+    <p class="sub" style="margin-top:14px"><span lang="pt">As duas lojas escolhidas vendem R$ 29,07 mi em dez meses, mas R$ 14,88 mi saem das lojas atuais: anunciar "R$ 29 milhões em vendas novas" superestimaria o ganho em mais de duas vezes. A hamburgueria tem desvio marginal de 73%; os presentes premium, de 19%. As áreas de embarque perdem um pouco de vendas sem receber loja nova, porque o passageiro compra antes da segurança.</span><span lang="en">The two selected units sell BRL 29.07m in ten months, but BRL 14.88m is displaced from incumbents: claiming "BRL 29m of new sales" would overstate the gain more than twofold. The burger chain has a 73% marginal diversion; premium gifts, 19%. Airside zones lose some sales without receiving any new unit, because passengers buy before security.</span></p>
+  </section>
+
+  <section>
+    <h2><span lang="pt">Os limites decidem</span><span lang="en">The limits decide</span></h2>
+    <div class="tabela">
+      <table>
+        <thead><tr><th><span lang="pt">Perda máxima de loja atual</span><span lang="en">Max incumbent loss</span></th><th><span lang="pt">Margem mínima de loja nova</span><span lang="en">Min new-unit margin</span></th><th class="n"><span lang="pt">Viáveis</span><span lang="en">Feasible</span></th><th><span lang="pt">Escolhido</span><span lang="en">Selected</span></th></tr></thead>
+        <tbody>
+          <tr><td>10%</td><td>5%</td><td class="n">1</td><td>FC + LA</td></tr>
+          <tr><td>12%</td><td>5%</td><td class="n">2</td><td>FA + LA</td></tr>
+          <tr><td>15%</td><td>5%</td><td class="n">6</td><td>FA + LA + DA + IC</td></tr>
+          <tr><td>12%</td><td>10%</td><td class="n">2</td><td>FA + LA</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:10px"><span lang="pt">A escolha final é uma decisão de governança apoiada em números, não um ranking universal de restaurantes. Os limites precisam ser aprovados antes de as propostas chegarem.</span><span lang="en">The final choice is a governance decision supported by evidence, not a universal ranking of concepts. Limits must be approved before bids are received.</span></p>
+  </section>
+
+  <section>
+    <h2><span lang="pt">Reproduzível do começo ao fim</span><span lang="en">Fully reproducible</span></h2>
+    <p class="sub"><span lang="pt">O Apêndice C especifica o modelo inteiro. O repositório o implementa em Python e reproduz exatamente as Tabelas 3, 4, 5, 6 e C2 da dissertação; os testes conferem cada valor publicado.</span><span lang="en">Appendix C specifies the full model. The repository implements it in Python and exactly reproduces Tables 3, 4, 5, 6 and C2; tests check every published value.</span></p>
+    <div class="formula">pip install -r requirements.txt<br>python reproduzir.py<br>pytest -q</div>
+  </section>
+
+  <section>
+    <h2><span lang="pt">Limites</span><span lang="en">Limitations</span></h2>
+    <ul class="lim" lang="pt">
+      <li>Os dados são sintéticos: o estudo demonstra o método, não mede a canibalização de um aeroporto real.</li>
+      <li>O modelo não representa filas, capacidade de atendimento, distância a pé nem efeitos positivos de uma loja nova sobre as vizinhas.</li>
+      <li>A parte financeira não inclui investimento, impostos nem risco de inadimplência do aluguel.</li>
+      <li>Os limites de risco e os pesos da decisão são escolhas de governança, não padrões do setor.</li>
+    </ul>
+    <ul class="lim" lang="en">
+      <li>Data are synthetic: the study demonstrates the method, not the cannibalization rate of a real airport.</li>
+      <li>The model does not represent queues, service capacity, walking distance or positive spillovers from a new store.</li>
+      <li>The financial layer excludes capital expenditure, taxes and rent-collection risk.</li>
+      <li>Risk limits and decision weights are governance choices, not industry standards.</li>
+    </ul>
+  </section>
+
+  <footer><span lang="pt">Yury Weligton Leitão Cavalcante · MBA em Gestão da Aviação, ITAérea Aeronautical Business School. Código sob licença MIT.</span><span lang="en">Yury Weligton Leitão Cavalcante · MBA in Aviation Management, ITAérea Aeronautical Business School. Code under the MIT License.</span> <a href="https://yucavalcante.com/">yucavalcante.com</a></footer>
+</div>
+<script>
+(function () {
+  const root = document.documentElement;
+  function definir(l) {
+    root.dataset.l = l;
+    root.lang = l === "en" ? "en" : "pt-BR";
+    document.querySelectorAll(".idioma button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.set === l)));
+    try { localStorage.setItem("idioma", l); } catch (e) {}
+  }
+  let inicial = "pt";
+  try { inicial = localStorage.getItem("idioma") || (navigator.language || "pt").toLowerCase().startsWith("pt") ? (localStorage.getItem("idioma") || "pt") : "en"; } catch (e) {}
+  definir(inicial);
+  document.querySelectorAll(".idioma button").forEach((b) => b.addEventListener("click", () => definir(b.dataset.set)));
+})();
+</script>
+</body>
+</html>
