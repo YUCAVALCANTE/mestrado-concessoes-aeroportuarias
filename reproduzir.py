@@ -8,12 +8,14 @@ from __future__ import annotations
 
 import csv
 import sys
+import textwrap
 from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 import numpy as np  # noqa: E402
 
 RAIZ = Path(__file__).parent
@@ -24,11 +26,19 @@ RES, IMG = RAIZ / "resultados", RAIZ / "docs" / "img"
 RES.mkdir(exist_ok=True)
 IMG.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 10, "axes.spines.top": False,
-    "axes.spines.right": False, "axes.grid": True, "grid.alpha": 0.25, "figure.dpi": 150,
-    "savefig.bbox": "tight", "axes.titleweight": "bold", "axes.titlesize": 11,
+    # Paleta dos cartazes: fundo transparente, tinta, vermelho e ouro
+    "font.family": ["Arial", "DejaVu Sans"], "font.size": 10, "text.color": "#151515",
+    "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
+    "axes.edgecolor": "#151515", "axes.linewidth": 1.4, "axes.labelcolor": "#66635c",
+    "axes.grid": True, "axes.grid.axis": "y", "axes.axisbelow": True, "grid.color": "#151515",
+    "grid.alpha": 0.14, "xtick.color": "#66635c", "ytick.color": "#66635c",
+    "xtick.major.size": 0, "ytick.major.size": 0, "figure.dpi": 200, "savefig.bbox": "tight",
+    "savefig.transparent": True, "axes.titleweight": "bold", "axes.titlesize": 12,
+    "axes.titlelocation": "left", "axes.titlepad": 14, "axes.titlecolor": "#151515",
 })
-AZUL, CINZA, VERDE, VERMELHO = "#1d4ed8", "#9ca3af", "#0a7d4f", "#b91c1c"
+TINTA, AREIA, OURO, VERMELHO = "#151515", "#b9b1a0", "#b8923a", "#cf2a15"
+ROSA = "#e6b5a6"
+CALOR = LinearSegmentedColormap.from_list("cartaz", ["#cf2a1500", "#cf2a15ff"])
 
 
 def salvar(nome: str, cab: list[str], linhas: list[list]) -> None:
@@ -73,6 +83,10 @@ def t(s: str) -> str:
     return TR.get(s, s) if EN else s
 
 
+def quebra(s: str, largura: int = 40) -> str:
+    return textwrap.fill(s, largura)
+
+
 def fig(nome: str) -> None:
     if EN:
         nome = nome.replace(".png", "_en.png")
@@ -102,13 +116,13 @@ for ano in (2019, 2022, 2023, 2024):
 salvar("t3_demanda.csv", ["ano", "movimentos_mi", "indice_2019", "vendas_brl_mi",
                           "aluguel_brl_mi", "vendas_por_pax"], linhas)
 plt.figure(figsize=(7, 3.4))
-for ano, cor in zip((2019, 2022, 2023, 2024), ("#6b7280", "#f59e0b", "#0ea5e9", AZUL), strict=True):
+for ano, cor in zip((2019, 2022, 2023, 2024), (AREIA, OURO, TINTA, VERMELHO), strict=True):
     v = m.MOVIMENTOS[ano]
     plt.plot(range(1, len(v) + 1), np.array(v) / 1e3, marker="o", ms=3, lw=2, color=cor, label=ano)
 plt.xticks(range(1, 13), [t(x) for x in ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]])
 plt.ylabel(t("movimentos (mil)"))
 plt.title(t("Movimento mensal de passageiros (sintético) · 2020–2021 excluídos"))
-plt.legend(frameon=False, ncol=4)
+plt.legend(frameon=False, ncol=4, loc="upper left", bbox_to_anchor=(-0.02, -0.1))
 fig("f1_passageiros.png")
 
 # Enumeração dos 256 portfólios ------------------------------------------------------------
@@ -135,11 +149,11 @@ matriz = np.array(matriz)
 salvar("t_desvio_por_zona.csv", ["proposta", "FC", "LS", "DA", "IA", "total"],
        [[r, *np.round(x, 1), round(x.sum(), 1)] for r, x in zip(rot, matriz, strict=True)])
 plt.figure(figsize=(7, 4.6))
-plt.imshow(matriz, cmap="Blues", aspect="auto")
+plt.imshow(matriz, cmap=CALOR, aspect="auto")
 for i in range(matriz.shape[0]):
     for j in range(4):
         plt.text(j, i, f"{matriz[i, j]:.1f}".replace(".", "." if EN else ","), ha="center", va="center",
-                 color="white" if matriz[i, j] > 30 else "#111", fontsize=8)
+                 color="white" if matriz[i, j] > 45 else "#111", fontsize=8)
 plt.xticks(range(4), [t(x) for x in ["Praça de alimentação", "Varejo público", "Doméstico", "Internacional"]],
            fontsize=8.5)
 plt.yticks(range(len(rot)), rot, fontsize=8)
@@ -165,14 +179,14 @@ com_fc = [a for a in todos if any(p in m.LOTES[0] for p in a.premios)]
 plt.figure(figsize=(7, 3.8))
 x = [a.canibalizacao["Base"] * 100 for a in com_fc]
 y = [a.objetivo / 1e6 for a in com_fc]
-plt.scatter(x, y, s=14, color=CINZA, alpha=0.7, label=t("192 portfólios com a praça preenchida"))
+plt.scatter(x, y, s=14, color=AREIA, alpha=0.8, label=t("192 portfólios com a praça preenchida"))
 plt.scatter([a.canibalizacao["Base"] * 100 for a in viaveis], [a.objetivo / 1e6 for a in viaveis],
-            s=60, color=VERDE, label=t("viáveis (2)"), zorder=3)
+            s=90, color=VERMELHO, label=t("viáveis (2)"), zorder=3)
 plt.scatter([maior_aluguel.canibalizacao["Base"] * 100], [maior_aluguel.objetivo / 1e6], s=60,
-            color=VERMELHO, marker="X", label=t("maior aluguel ofertado"), zorder=3)
+            color=TINTA, marker="X", label=t("maior aluguel ofertado"), zorder=3)
 plt.axvline(55, color="#111", ls="--", lw=1)
 plt.annotate("FA + LA", (escolhido.canibalizacao["Base"] * 100, escolhido.objetivo / 1e6),
-             xytext=(6, 4), textcoords="offset points", fontsize=8.5)
+             xytext=(0, -17), textcoords="offset points", fontsize=9, ha="center", fontweight="bold")
 plt.xlabel(t("Canibalização no cenário base (%) · linha = limite de 55%"))
 plt.ylabel(t("Ganho de aluguel ponderado (R$ mi)"))
 plt.title(t("Mais aluguel nem sempre passa nos limites de risco"))
@@ -181,18 +195,18 @@ fig("f3_portfolios.png")
 
 # Figura 5 · ponte de vendas incrementais ------------------------------------------------------
 novas, perda = escolhido.vendas_novas / 1e6, escolhido.perda_bruta / 1e6
-plt.figure(figsize=(6.4, 3.4))
-plt.bar(0, novas, color=AZUL)
-plt.bar(1, -perda, bottom=novas, color=VERMELHO)
-plt.bar(2, novas - perda, color=VERDE)
+plt.figure(figsize=(4.9, 3.7))
+plt.bar(0, novas, color=TINTA)
+plt.bar(1, -perda, bottom=novas, color=ROSA)
+plt.bar(2, novas - perda, color=VERMELHO)
 sep = "." if EN else ","
 for i, (v, txt) in enumerate([(novas, novas), (novas, -perda), (novas - perda, novas - perda)]):
     rotulo = f"{txt:+.2f}" if i == 1 else f"{txt:.2f}"
     plt.text(i, v + 0.6, rotulo.replace(".", sep), ha="center", fontsize=9)
 plt.ylim(0, novas * 1.15)
-plt.xticks([0, 1, 2], [t(x) for x in ["Vendas das lojas novas", "Deslocado das lojas atuais", "Vendas incrementais"]], fontsize=8.5)
+plt.xticks([0, 1, 2], [quebra(t(x), 15) for x in ["Vendas das lojas novas", "Deslocado das lojas atuais", "Vendas incrementais"]], fontsize=8.5)
 plt.ylabel(t("R$ milhões (jan–out/2024)"))
-plt.title(t("Metade das vendas novas sai das lojas que já existem"))
+plt.title(quebra(t("Metade das vendas novas sai das lojas que já existem")))
 fig("f4_ponte.png")
 
 # Tabela 5 · por zona --------------------------------------------------------------------------
@@ -235,18 +249,18 @@ for cen in m.CENARIOS:
                    round(a.margem_nova_min[cen] * 100, 1), round(a.margem_continua_min[cen] * 100, 1)])
 salvar("t6_estresse.csv", ["cenario", "portfolio", "aluguel_incremental_mi", "canibalizacao_pct",
                            "menor_margem_nova_pct", "menor_margem_atual_pct"], t6)
-plt.figure(figsize=(7, 3.4))
+plt.figure(figsize=(4.9, 3.7))
 cens = list(m.CENARIOS)
 xs = np.arange(len(cens))
-plt.bar(xs - 0.2, [escolhido.margem_nova_min[c] * 100 for c in cens], 0.4, color=VERDE,
+plt.bar(xs - 0.2, [escolhido.margem_nova_min[c] * 100 for c in cens], 0.4, color=VERMELHO,
         label=t("Selecionado (FA + LA)"))
-plt.bar(xs + 0.2, [maior_aluguel.margem_nova_min[c] * 100 for c in cens], 0.4, color=VERMELHO,
+plt.bar(xs + 0.2, [maior_aluguel.margem_nova_min[c] * 100 for c in cens], 0.4, color=TINTA,
         label=t("Maior aluguel (FA + LA + DA + IA)"))
 plt.axhline(5, color="#111", ls="--", lw=1)
-plt.xticks(xs, [t(c) for c in cens], fontsize=8.5)
+plt.xticks(xs, [quebra(t(c), 10) for c in cens], fontsize=8.5)
 plt.ylabel(t("menor margem de uma loja nova (%)"))
-plt.title(t("A loja mais fraca do portfólio de maior aluguel não se sustenta"))
-plt.legend(frameon=False, fontsize=8)
+plt.title(quebra(t("A loja mais fraca do portfólio de maior aluguel não se sustenta")))
+plt.legend(frameon=False, fontsize=9, loc="upper left", bbox_to_anchor=(-0.02, -0.14))
 fig("f5_estresse.png")
 
 # Tabela C2 · sensibilidade dos limites --------------------------------------------------------
